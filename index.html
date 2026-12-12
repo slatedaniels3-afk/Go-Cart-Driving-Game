@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101525">
+  <title>Neon Kart Rivals</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="game"></div>
+
+  <main id="menu" class="screen">
+    <section class="panel hero">
+      <div class="eyebrow">ARCADE RACING • ONLINE LOBBIES</div>
+      <h1>NEON KART<br><span>RIVALS</span></h1>
+      <p class="intro">Pick a racer, build your kart, and challenge your friends.</p>
+
+      <div class="customize">
+        <label>RACER
+          <select id="character">
+            <option value="pilot">Nova</option>
+            <option value="robot">Byte</option>
+            <option value="fox">Flick</option>
+            <option value="astronaut">Orbit</option>
+          </select>
+        </label>
+        <label>KART
+          <select id="kart">
+            <option value="comet">Comet</option>
+            <option value="buggy">Dune Buggy</option>
+            <option value="roadster">Roadster</option>
+            <option value="tank">Mini Tank</option>
+          </select>
+        </label>
+        <label>COLOR
+          <select id="paint">
+            <option value="#ff4d6d">Hot Pink</option>
+            <option value="#35d7ff">Electric Blue</option>
+            <option value="#8cff5a">Lime</option>
+            <option value="#ffd166">Gold</option>
+            <option value="#b28dff">Violet</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="createBtn" class="primary">CREATE LOBBY</button>
+        <div class="join-row">
+          <input id="roomInput" maxlength="6" placeholder="ENTER CODE" autocomplete="off" aria-label="Lobby code">
+          <button id="joinBtn">JOIN</button>
+        </div>
+      </div>
+      <div id="status" class="status">Choose your racer and create a lobby.</div>
+      <div id="roomInfo" class="room-info hidden">
+        <span>LOBBY CODE</span>
+        <strong id="roomCode">------</strong>
+        <button id="copyBtn" class="small">COPY</button>
+        <p id="waitingText">Share this code with a friend. The race starts when they join.</p>
+      </div>
+      <button id="startBtn" class="primary start hidden">START RACE</button>
+      <div id="players" class="players"></div>
+      <p class="fineprint">Online play uses peer-to-peer connections. Both players need this page open. Best with 2–4 players.</p>
+    </section>
+    <aside class="help">
+      <h2>HOW TO PLAY</h2>
+      <p><b>W / ↑</b> accelerate</p>
+      <p><b>S / ↓</b> brake & reverse</p>
+      <p><b>A D / ← →</b> steer</p>
+      <p><b>SPACE</b> drift boost</p>
+      <p><b>R</b> reset position</p>
+      <div class="tip">Tip: Hold a turn and SPACE to charge a drift boost.</div>
+    </aside>
+  </main>
+
+  <section id="hud" class="hud hidden">
+    <div class="hud-left"><div class="hud-label">LAP</div><div id="lap">1 / 3</div></div>
+    <div class="hud-center"><div id="raceMessage">GET READY</div><div id="position">1ST</div></div>
+    <div class="hud-right"><div class="hud-label">SPEED</div><div><span id="speed">0</span><small> km/h</small></div></div>
+    <button id="leaveBtn" class="leave">LEAVE RACE</button>
+  </section>
+  <div id="finish" class="finish hidden">
+    <div class="finish-card"><div class="eyebrow">RACE COMPLETE</div><h2 id="finishTitle">YOU FINISHED!</h2><p id="finishDetail"></p><button id="backBtn" class="primary">BACK TO LOBBY</button></div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
