@@ -6,6 +6,8 @@
    Three.js + PeerJS
 ========================================= */
 
+let lastStateSend = 0;
+const STATE_SEND_INTERVAL = 1000 / 15;
 const $ = id => document.getElementById(id);
 
 const TRACK_RADIUS = 55;
@@ -405,6 +407,7 @@ function createKart(config = {}) {
   return group;
 }
 
+
 function placeKart(kart, p, lane = 0) {
   const position = trackPosition(p, lane);
 
@@ -414,9 +417,9 @@ function placeKart(kart, p, lane = 0) {
     position.z
   );
 
-  // Local -Z is the front of the kart.
-  // The tangent at progress 0 points along +X.
-  kart.rotation.y = -Math.PI / 2 - p * Math.PI * 2;
+  // The front of the kart model faces local -Z.
+  // This rotation aligns it with the direction of travel.
+  kart.rotation.y = -Math.PI / 2 + p * Math.PI * 2;
 }
 
 /* =========================================
@@ -556,7 +559,8 @@ function updateLocal(dt) {
   playerKart.position.set(p.x, 0, p.z);
 
   playerKart.rotation.y =
-    -Math.PI / 2 - progress * Math.PI * 2 +
+    -Math.PI / 2 +
+    progress * Math.PI * 2 +
     steering * 0.10;
 
   // Wheel rotation.
@@ -719,24 +723,39 @@ function broadcast(message) {
   }
 }
 
+
 function sendState(data) {
   if (!isOnline) return;
 
+  const now = Date.now();
+
+  // Limit updates to 15 per second.
+  if (now - lastStateSend < STATE_SEND_INTERVAL) {
+    return;
+  }
+
+  lastStateSend = now;
+
+  const packet = {
+    ...data,
+    config: playerConfig(),
+    sentAt: now
+  };
+
   if (isHost) {
     broadcast({
-      ...data,
+      ...packet,
       type: "peer-state",
-      id: localId,
-      config: playerConfig()
+      id: localId
     });
   } else if (hostConnection?.open) {
     hostConnection.send({
-      ...data,
-      type: "state",
-      config: playerConfig()
+      ...packet,
+      type: "state"
     });
   }
 }
+
 
 function setupHost() {
   isHost = true;
@@ -838,28 +857,34 @@ function handleHostConnection(connection) {
       updatePlayerList();
     }
 
-    if (data.type === "state") {
-      const racer = racers.get(connection.peer);
+    
+   if (data.type === "state") {
+     const racer = racers.get(connection.peer);
+   
+     if (!racer) return;
+   
+     const target = remoteTargets.get(connection.peer);
+   
+     if (target) {
+       target.progress = Number(data.progress) || 0;
+       target.lane = Number(data.lane) || 0;
+     }
+   
+     racer.progress = Number(data.progress) || 0;
+     racer.lane = Number(data.lane) || 0;
+     racer.lap = Number(data.lap) || 0;
+   
+     // Forward the actual player's latest position to everyone.
+     broadcast({
+       type: "peer-state",
+       id: connection.peer,
+       progress: racer.progress,
+       lane: racer.lane,
+       lap: racer.lap,
+       sentAt: data.sentAt
+     });
+   }
 
-      if (racer) {
-        const target = remoteTargets.get(connection.peer);
-
-        if (target) {
-          target.progress = Number(data.progress) || 0;
-          target.lane = Number(data.lane) || 0;
-        }
-
-        racer.lap = Number(data.lap) || 0;
-      }
-
-      // Explicit type and ID AFTER spreading data.
-      broadcast({
-        ...data,
-        type: "peer-state",
-        id: connection.peer
-      });
-    }
-  });
 
   connection.on("close", () => {
     connections.delete(connection.peer);
@@ -963,16 +988,19 @@ function handleClientMessage(data) {
       addRemote(data.id, data.config);
       break;
 
-    case "peer-state": {
-      const target = remoteTargets.get(data.id);
-
-      if (target) {
-        target.progress = Number(data.progress) || 0;
-        target.lane = Number(data.lane) || 0;
+          
+   case "peer-state": {
+        if (data.id === localId) break;
+      
+        const target = remoteTargets.get(data.id);
+      
+        if (target) {
+          target.progress = Number(data.progress) || 0;
+          target.lane = Number(data.lane) || 0;
+        }
+      
+        break;
       }
-
-      break;
-    }
 
     case "player-left":
       removeRemote(data.id);
