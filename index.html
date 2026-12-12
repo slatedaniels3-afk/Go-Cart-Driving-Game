@@ -1,89 +1,102 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101525">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Neon Kart Rivals</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="game"></div>
+  <div id="menu">
+    <div class="menu-panel">
+      <h1>NEON KART <span>RIVALS</span></h1>
+      <p class="subtitle">Choose your racer and hit the track.</p>
 
-  <main id="menu" class="screen">
-    <section class="panel hero">
-      <div class="eyebrow">ARCADE RACING • ONLINE LOBBIES</div>
-      <h1>NEON KART<br><span>RIVALS</span></h1>
-      <p class="intro">Pick a racer, build your kart, and challenge your friends.</p>
+      <label for="playerName">Racer name</label>
+      <input id="playerName" maxlength="16" value="Racer">
 
-      <div class="customize">
-        <label>RACER
-          <select id="character">
-            <option value="pilot">Nova</option>
-            <option value="robot">Byte</option>
-            <option value="fox">Flick</option>
-            <option value="astronaut">Orbit</option>
-          </select>
-        </label>
-        <label>KART
-          <select id="kart">
-            <option value="comet">Comet</option>
-            <option value="buggy">Dune Buggy</option>
-            <option value="roadster">Roadster</option>
-            <option value="tank">Mini Tank</option>
-          </select>
-        </label>
-        <label>COLOR
-          <select id="paint">
-            <option value="#ff4d6d">Hot Pink</option>
-            <option value="#35d7ff">Electric Blue</option>
-            <option value="#8cff5a">Lime</option>
-            <option value="#ffd166">Gold</option>
-            <option value="#b28dff">Violet</option>
-          </select>
-        </label>
+      <h2>Choose character</h2>
+      <div class="choices" id="characters">
+        <button class="choice selected" data-character="robot">🤖 Robot</button>
+        <button class="choice" data-character="fox">🦊 Fox</button>
+        <button class="choice" data-character="alien">👽 Alien</button>
+        <button class="choice" data-character="knight">🛡️ Knight</button>
       </div>
 
-      <div class="lobby-actions">
-        <button id="createBtn" class="primary">CREATE LOBBY</button>
-        <div class="join-row">
-          <input id="roomInput" maxlength="6" placeholder="ENTER CODE" autocomplete="off" aria-label="Lobby code">
-          <button id="joinBtn">JOIN</button>
-        </div>
+      <h2>Choose kart</h2>
+      <div class="choices" id="karts">
+        <button class="choice selected" data-kart="standard">Standard</button>
+        <button class="choice" data-kart="sport">Sport</button>
+        <button class="choice" data-kart="buggy">Buggy</button>
+        <button class="choice" data-kart="future">Future</button>
       </div>
-      <div id="status" class="status">Choose your racer and create a lobby.</div>
-      <div id="roomInfo" class="room-info hidden">
-        <span>LOBBY CODE</span>
-        <strong id="roomCode">------</strong>
-        <button id="copyBtn" class="small">COPY</button>
-        <p id="waitingText">Share this code with a friend. The race starts when they join.</p>
-      </div>
-      <button id="startBtn" class="primary start hidden">START RACE</button>
-      <div id="players" class="players"></div>
-      <p class="fineprint">Online play uses peer-to-peer connections. Both players need this page open. Best with 2–4 players.</p>
-    </section>
-    <aside class="help">
-      <h2>HOW TO PLAY</h2>
-      <p><b>W / ↑</b> accelerate</p>
-      <p><b>S / ↓</b> brake & reverse</p>
-      <p><b>A D / ← →</b> steer</p>
-      <p><b>SPACE</b> drift boost</p>
-      <p><b>R</b> reset position</p>
-      <div class="tip">Tip: Hold a turn and SPACE to charge a drift boost.</div>
-    </aside>
-  </main>
 
-  <section id="hud" class="hud hidden">
-    <div class="hud-left"><div class="hud-label">LAP</div><div id="lap">1 / 3</div></div>
-    <div class="hud-center"><div id="raceMessage">GET READY</div><div id="position">1ST</div></div>
-    <div class="hud-right"><div class="hud-label">SPEED</div><div><span id="speed">0</span><small> km/h</small></div></div>
-    <button id="leaveBtn" class="leave">LEAVE RACE</button>
-  </section>
-  <div id="finish" class="finish hidden">
-    <div class="finish-card"><div class="eyebrow">RACE COMPLETE</div><h2 id="finishTitle">YOU FINISHED!</h2><p id="finishDetail"></p><button id="backBtn" class="primary">BACK TO LOBBY</button></div>
+      <h2>Paint color</h2>
+      <div class="colors">
+        <button class="color selected" data-color="#00e5ff" style="background:#00e5ff"></button>
+        <button class="color" data-color="#ff3864" style="background:#ff3864"></button>
+        <button class="color" data-color="#9b5cff" style="background:#9b5cff"></button>
+        <button class="color" data-color="#ffee44" style="background:#ffee44"></button>
+        <button class="color" data-color="#55ee88" style="background:#55ee88"></button>
+      </div>
+
+      <button id="soloButton" class="main-button">PLAY SOLO</button>
+      <button id="createButton" class="main-button">CREATE ONLINE LOBBY</button>
+
+      <div class="join-row">
+        <input id="joinCode" maxlength="6" placeholder="LOBBY CODE">
+        <button id="joinButton">JOIN</button>
+      </div>
+
+      <p id="menuStatus">Choose your racer to begin.</p>
+    </div>
   </div>
 
+  <div id="lobby" class="hidden">
+    <div class="lobby-panel">
+      <h2>RACE LOBBY</h2>
+      <p>Share this code with your friends:</p>
+      <div id="lobbyCode">------</div>
+      <button id="copyCode">COPY CODE</button>
+      <div id="playerList"></div>
+      <button id="startRace" class="main-button">START RACE</button>
+      <button id="leaveLobby">LEAVE LOBBY</button>
+      <p id="lobbyStatus">Waiting for racers...</p>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-box">
+        <small>LAP</small>
+        <strong id="lapDisplay">1 / 3</strong>
+      </div>
+      <div class="hud-box">
+        <small>POSITION</small>
+        <strong id="positionDisplay">1st</strong>
+      </div>
+      <div class="hud-box">
+        <small>SPEED</small>
+        <strong id="speedDisplay">0</strong>
+      </div>
+    </div>
+
+    <div id="countdown"></div>
+    <div id="raceMessage"></div>
+
+    <div class="controls">
+      W / ↑ Accelerate &nbsp; S / ↓ Brake &nbsp;
+      A / D Steer &nbsp; SPACE Drift &nbsp; R Reset
+    </div>
+
+    <button id="backToMenu">EXIT RACE</button>
+  </div>
+
+  <div id="connectionStatus">Offline</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script type="module" src="./game.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
